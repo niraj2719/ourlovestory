@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@theme {
+  --font-hand: var(--font-dancing-script), cursive;
+  --font-ui: var(--font-nunito), system-ui, -apple-system, sans-serif;
+
+  --color-romantic-red: #ff6b6b;
+  --color-deep-pink: #ff1493;
+  --color-love-purple: #9c27b0;
+  --color-soft-rose: #f8bbd0;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-ui);
+    background-color: #fff9fb;
+    color: #3b1728;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+}
+
+@layer utilities {
+  .font-hand {
+    font-family: var(--font-hand);
+  }
+
+  .text-shadow-romantic {
+    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.42);
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(248, 187, 208, 0.55);
+    box-shadow: 0 14px 36px -12px rgba(255, 20, 147, 0.14);
+  }
+
+  .polaroid-card {
+    background: #ffffff;
+    padding: 12px 12px 20px 12px;
+    border-radius: 1rem;
+    box-shadow: 0 16px 32px -12px rgba(156, 39, 176, 0.18),
+      0 4px 12px rgba(0, 0, 0, 0.06);
+    border: 1px solid rgba(248, 187, 208, 0.45);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s ease;
+  }
+
+  .polaroid-card:hover {
+    transform: rotate(0deg) translateY(-6px) scale(1.015) !important;
+    box-shadow: 0 24px 44px -12px rgba(255, 20, 147, 0.24);
+  }
+
+  .eyebrow-label {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #ff1493;
+  }
+
+  .section-script-title {
+    font-family: var(--font-hand);
+    color: #9c27b0;
+  }
+}
+
+@keyframes floatSlow {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-14px) rotate(2deg);
+  }
+}
+
+@keyframes heartbeat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+@keyframes heartTrailRise {
+  0% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -95px) scale(0.45);
+  }
+}
+
+@keyframes particleRise {
+  0% {
+    transform: translateY(0) scale(0.9) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-280px) scale(1.25) rotate(18deg);
+    opacity: 0;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5.5s ease-in-out infinite;
+}
+
+.animate-heartbeat {
+  animation: heartbeat 2.2s ease-in-out infinite;
+}
+
+.heart-trail-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  font-size: 16px;
+  animation: heartTrailRise 900ms linear forwards;
+}
+
+.burst-particle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  animation: particleRise ease-out forwards;
+}
