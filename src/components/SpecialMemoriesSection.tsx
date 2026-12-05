@@ -377,8 +377,12 @@ export function SpecialMemoriesSection({
 
       {/* Add Shared Memory Modal */}
       {addModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+        <div
+          onClick={() => setAddModalOpen(false)}
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm"
+        >
           <form
+            onClick={(e) => e.stopPropagation()}
             onSubmit={handleAddMemorySubmit}
             className="bg-white rounded-3xl p-6 md:p-7 max-w-md w-full shadow-2xl border border-pink-100 relative"
           >
@@ -505,30 +509,40 @@ export function SpecialMemoriesSection({
 
       {/* Video Gallery Modal */}
       {videoGalleryOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
-          <div className="relative w-full max-w-4xl">
-            <button
-              onClick={() => setVideoGalleryOpen(false)}
-              aria-label="Close video gallery"
-              className="absolute -top-11 right-0 text-white hover:text-rose-300 transition"
-            >
-              <X className="w-8 h-8" />
-            </button>
-
-            <div className="flex flex-wrap gap-2 mb-4">
-              {VIDEO_MEMORIES.map((v, idx) => (
-                <button
-                  key={v.title}
-                  onClick={() => setVideoIndex(idx)}
-                  className={`px-4 py-1.5 rounded-full text-sm font-semibold transition ${
-                    idx === videoIndex
-                      ? "bg-[#ff1493] text-white"
-                      : "bg-white/15 text-white hover:bg-white/25"
-                  }`}
-                >
-                  {v.title}
-                </button>
-              ))}
+        <div
+          onClick={() => setVideoGalleryOpen(false)}
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/92 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-4xl"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div className="flex flex-wrap gap-2">
+                {VIDEO_MEMORIES.map((v, idx) => (
+                  <button
+                    key={v.title}
+                    type="button"
+                    onClick={() => setVideoIndex(idx)}
+                    className={`px-4 py-1.5 rounded-full text-sm font-semibold transition ${
+                      idx === videoIndex
+                        ? "bg-[#ff1493] text-white"
+                        : "bg-white/15 text-white hover:bg-white/25"
+                    }`}
+                  >
+                    {v.title}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                onClick={() => setVideoGalleryOpen(false)}
+                aria-label="Close video gallery"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg transition"
+              >
+                <X className="w-4 h-4" />
+                Close
+              </button>
             </div>
 
             <div className="aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl">
@@ -556,15 +570,25 @@ export function SpecialMemoriesSection({
 
       {/* Special YouTube Video Modal */}
       {youtubeOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-sm">
-          <div className="relative w-full max-w-4xl">
-            <button
-              onClick={() => setYoutubeOpen(false)}
-              aria-label="Close special video"
-              className="absolute -top-11 right-0 text-white hover:text-rose-300 transition"
-            >
-              <X className="w-8 h-8" />
-            </button>
+        <div
+          onClick={() => setYoutubeOpen(false)}
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/92 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-4xl"
+          >
+            <div className="flex justify-end mb-3">
+              <button
+                type="button"
+                onClick={() => setYoutubeOpen(false)}
+                aria-label="Close special video"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg transition"
+              >
+                <X className="w-4 h-4" />
+                Close
+              </button>
+            </div>
             <div className="aspect-video bg-black rounded-2xl overflow-hidden shadow-2xl">
               <iframe
                 src={SPECIAL_YOUTUBE_EMBED}

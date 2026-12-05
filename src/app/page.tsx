@@ -169,7 +169,7 @@ export default function HomePage() {
 
           <HeroSection />
 
-          <main className="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 -mt-12 relative z-20">
+          <main className="flex-1 max-w-6xl w-full mx-auto px-4 md:px-6 -mt-12">
             <LoveCounter />
             <LoveNotesSection />
             <DailySurprisesSection />

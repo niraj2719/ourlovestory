@@ -66,7 +66,7 @@ export function LoveCounter() {
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.2 }}
-      className="glass-card rounded-3xl p-5 md:p-7 shadow-xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 mb-10"
+      className="relative z-20 glass-card rounded-3xl p-5 md:p-7 shadow-xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 mb-10"
     >
       {cards.map((card) => (
         <div

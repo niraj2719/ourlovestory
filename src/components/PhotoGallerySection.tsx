@@ -206,10 +206,14 @@ export function PhotoGallerySection({
       {activePhoto && (
         <div
           ref={modalRef}
-          className="fixed inset-0 z-50 flex flex-col justify-between bg-black/95 backdrop-blur-md p-4 md:p-6"
+          onClick={closeModal}
+          className="fixed inset-0 z-[100] flex flex-col justify-between bg-black/95 backdrop-blur-md p-4 md:p-6"
         >
           {/* Top bar */}
-          <div className="flex items-center justify-between text-white/90 z-10">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="flex items-center justify-between text-white/90 z-10"
+          >
             <div className="flex items-center gap-3 text-xs md:text-sm font-semibold">
               {"counter" in activePhoto && activePhoto.counter && (
                 <span className="bg-white/15 px-3 py-1 rounded-full">
@@ -232,9 +236,10 @@ export function PhotoGallerySection({
 
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={toggleFullscreen}
                 aria-label="Toggle browser fullscreen"
-                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition"
+                className="p-2 rounded-full bg-white/15 hover:bg-white/25 text-white transition"
               >
                 {isFullscreen ? (
                   <Minimize2 className="w-5 h-5" />
@@ -243,17 +248,22 @@ export function PhotoGallerySection({
                 )}
               </button>
               <button
+                type="button"
                 onClick={closeModal}
                 aria-label="Close lightbox"
-                className="p-2 rounded-full bg-white/10 hover:bg-rose-600 text-white transition"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs md:text-sm shadow-lg transition"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
+                Close
               </button>
             </div>
           </div>
 
           {/* Main photo + left/right controls */}
-          <div className="relative flex-1 flex items-center justify-center my-3 min-h-0">
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative flex-1 flex items-center justify-center my-3 min-h-0"
+          >
             {lightboxIndex !== null && (
               <>
                 <button
@@ -312,7 +322,10 @@ export function PhotoGallerySection({
               </div>
             )}
 
-            <div className="flex justify-center gap-3">
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="flex flex-wrap justify-center gap-3"
+            >
               <a
                 href={activePhoto.src}
                 download
@@ -323,6 +336,7 @@ export function PhotoGallerySection({
               </a>
               {lightboxIndex !== null && (
                 <button
+                  type="button"
                   onClick={() => setIsSlideshow((prev) => !prev)}
                   className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-[#ff1493] to-[#9c27b0] text-white font-bold shadow hover:scale-105 transition text-sm"
                 >
@@ -337,6 +351,14 @@ export function PhotoGallerySection({
                   )}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={closeModal}
+                className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-white/15 hover:bg-rose-600 text-white font-bold shadow transition text-sm"
+              >
+                <X className="w-4 h-4" />
+                Close
+              </button>
             </div>
           </div>
         </div>
