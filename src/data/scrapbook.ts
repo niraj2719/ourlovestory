@@ -11,16 +11,16 @@ export const ANNIVERSARY_DATE = new Date(2021, 4, 1); // May 1, 2021
 export const HERO_IMAGE = "/images/new-memory-40.jpeg";
 export const HERO_PORTRAIT_IMAGES = [
   {
-    src: "/images/new-memory-14.jpeg",
-    caption: "Together Always ❤️",
-    date: "Latest Memories",
-    location: "Mirror Selfie",
-  },
-  {
     src: "/images/new-memory-40.jpeg",
     caption: "Hills, Smiles & Us",
     date: "Latest Memories",
     location: "Trip Together",
+  },
+  {
+    src: "/images/new-memory-14.jpeg",
+    caption: "Together Always ❤️",
+    date: "Latest Memories",
+    location: "Mirror Selfie",
   },
   {
     src: "/images/new-memory-01.jpeg",

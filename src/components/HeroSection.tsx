@@ -4,11 +4,9 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowDown,
-  Calendar,
   ChevronLeft,
   ChevronRight,
   Heart,
-  MapPin,
   Sparkles,
 } from "lucide-react";
 import { HERO_BOTTLE_MESSAGE, HERO_PORTRAIT_IMAGES } from "@/data/scrapbook";
@@ -31,7 +29,7 @@ export function HeroSection() {
   useEffect(() => {
     const id = window.setInterval(() => {
       setPortraitIdx((prev) => (prev + 1) % HERO_PORTRAIT_IMAGES.length);
-    }, 5500);
+    }, 6500);
     return () => window.clearInterval(id);
   }, []);
 
@@ -43,13 +41,24 @@ export function HeroSection() {
   const activePortrait = HERO_PORTRAIT_IMAGES[portraitIdx];
 
   return (
-    <section className="relative min-h-[82vh] flex items-center justify-center overflow-hidden py-14 md:py-24 bg-gradient-to-br from-[#2b091c] via-[#5c0d3b] to-[#3a0b4a]">
-      {/* Soft ambient blurred backdrop from the active photo (no faces obscured) */}
-      <div
-        className="absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-35 transition-all duration-700 pointer-events-none"
-        style={{ backgroundImage: `url('${activePortrait.src}')` }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-[#240616]/85 via-transparent to-black/25 pointer-events-none" />
+    <section className="relative min-h-[78vh] flex items-center overflow-hidden py-16 md:py-24 bg-[#2b091c]">
+      {/* Sharp, clear full-bleed background couple photo (no card blocking faces) */}
+      <AnimatePresence mode="wait">
+        <motion.img
+          key={activePortrait.src}
+          src={activePortrait.src}
+          alt={activePortrait.caption}
+          initial={{ opacity: 0.35, scale: 1.03 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0.35 }}
+          transition={{ duration: 0.7 }}
+          className="absolute inset-0 w-full h-full object-cover object-[center_20%]"
+        />
+      </AnimatePresence>
+
+      {/* Left-weighted subtle readability scrim so both faces remain clear */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#240616]/80 via-[#240616]/35 to-black/15 pointer-events-none" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#240616]/65 via-transparent to-black/20 pointer-events-none" />
 
       {/* Subtle floating hearts ambiance */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -69,20 +78,20 @@ export function HeroSection() {
               ease: "easeInOut",
             }}
             style={{ left: heart.left, fontSize: heart.size }}
-            className="absolute bottom-0 text-pink-200/75 select-none"
+            className="absolute bottom-0 text-pink-200/80 select-none"
           >
             ♥
           </motion.div>
         ))}
       </div>
 
-      {/* Cinematic 2-column layout: text on left, clear unobstructed couple photo on right */}
-      <div className="relative z-10 max-w-6xl w-full mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {/* Left-aligned hero content (leaves right side & faces unobstructed) */}
+      <div className="relative z-10 max-w-6xl w-full mx-auto px-6">
         <motion.div
-          initial={{ opacity: 0, y: 28 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.85, ease: "easeOut" }}
-          className="lg:col-span-6 text-center lg:text-left text-white"
+          className="max-w-lg text-center md:text-left text-white"
         >
           <motion.span
             initial={{ opacity: 0, scale: 0.9 }}
@@ -98,7 +107,7 @@ export function HeroSection() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3, duration: 0.85 }}
-            className="text-5xl sm:text-6xl md:text-7xl font-hand leading-tight text-shadow-romantic mb-4"
+            className="text-5xl sm:text-6xl font-hand leading-tight text-shadow-romantic mb-4"
           >
             For My Beautiful Girlfriend
           </motion.h1>
@@ -107,17 +116,16 @@ export function HeroSection() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.5, duration: 0.85 }}
-            className="text-lg md:text-2xl italic text-rose-100/95 mb-8 font-light max-w-xl mx-auto lg:mx-0"
+            className="text-lg md:text-xl italic text-rose-100/95 mb-7 font-light"
           >
-            Every moment with you feels like cinema—warm, magical, and worth
-            remembering forever. ✨
+            Every moment with you is magical... ✨
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.7, duration: 0.7 }}
-            className="flex flex-wrap justify-center lg:justify-start gap-4"
+            transition={{ delay: 0.65, duration: 0.7 }}
+            className="flex flex-wrap justify-center md:justify-start gap-4"
           >
             <a
               href="#messages"
@@ -134,77 +142,39 @@ export function HeroSection() {
               Send Love 💕
             </button>
           </motion.div>
-        </motion.div>
 
-        {/* Right: Unobstructed Couple Portrait Frame (both faces 100% clear) */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.92 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.4, duration: 0.9, ease: "easeOut" }}
-          className="lg:col-span-6 flex flex-col items-center"
-        >
-          <div className="bg-white p-3.5 pb-5 rounded-3xl shadow-2xl border border-pink-100 max-w-[370px] w-full">
-            <div className="relative aspect-[4/5] rounded-2xl overflow-hidden bg-rose-100">
-              <AnimatePresence mode="wait">
-                <motion.img
-                  key={activePortrait.src}
-                  src={activePortrait.src}
-                  alt={activePortrait.caption}
-                  initial={{ opacity: 0, scale: 1.04 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.55 }}
-                  className="w-full h-full object-cover object-top"
-                />
-              </AnimatePresence>
-            </div>
-
-            <div className="pt-3.5 px-1 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="font-hand text-2xl font-bold text-[#9c27b0] truncate">
-                  {activePortrait.caption}
-                </p>
-                <div className="mt-1 flex items-center gap-3 text-xs text-rose-700/75 font-semibold">
-                  <span className="inline-flex items-center gap-1">
-                    <Calendar className="w-3.5 h-3.5 text-[#ff1493]" />
-                    {activePortrait.date}
-                  </span>
-                  <span className="inline-flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#ff1493]" />
-                    {activePortrait.location}
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPortraitIdx(
-                      (prev) =>
-                        (prev - 1 + HERO_PORTRAIT_IMAGES.length) %
-                        HERO_PORTRAIT_IMAGES.length
-                    )
-                  }
-                  aria-label="Previous hero photo"
-                  className="p-2 rounded-full bg-rose-50 hover:bg-rose-100 text-[#9c27b0] transition"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPortraitIdx(
-                      (prev) => (prev + 1) % HERO_PORTRAIT_IMAGES.length
-                    )
-                  }
-                  aria-label="Next hero photo"
-                  className="p-2 rounded-full bg-rose-50 hover:bg-rose-100 text-[#9c27b0] transition"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+          {/* Compact background photo switcher pill */}
+          <div className="mt-7 inline-flex items-center gap-2 bg-black/35 backdrop-blur-md border border-white/20 rounded-full px-3 py-1.5 text-xs text-pink-100">
+            <button
+              type="button"
+              onClick={() =>
+                setPortraitIdx(
+                  (prev) =>
+                    (prev - 1 + HERO_PORTRAIT_IMAGES.length) %
+                    HERO_PORTRAIT_IMAGES.length
+                )
+              }
+              aria-label="Previous background photo"
+              className="p-1 rounded-full hover:bg-white/20 transition"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <span className="font-semibold px-1">
+              {activePortrait.caption} ({portraitIdx + 1}/
+              {HERO_PORTRAIT_IMAGES.length})
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setPortraitIdx(
+                  (prev) => (prev + 1) % HERO_PORTRAIT_IMAGES.length
+                )
+              }
+              aria-label="Next background photo"
+              className="p-1 rounded-full hover:bg-white/20 transition"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
           </div>
         </motion.div>
       </div>
