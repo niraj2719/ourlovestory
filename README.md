@@ -1,60 +1,38 @@
 # Our Special Memory — Modern Next.js Rebuild
 
-Modernized rebuild of **Our Daily Surprises** (Niraj & Dikshika) using **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Framer Motion**, **Lucide Icons**, and **Firebase Firestore + WebRTC**.
+Modernized rebuild of **Our Daily Surprises** (Niraj & Dikshika) using **Next.js 15 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, **Framer Motion**, **Lucide Icons**, **Supabase (Postgres + Realtime + Storage)**, **Cloudinary (optional media uploads)**, and **Firebase Firestore + WebRTC**.
 
 The original PHP/HTML files remain untouched in `../ourspecialememory.ct.ws/htdocs/`.
 
 ---
 
-## Features & Improvements Over the Original
+## Features & Improvements
 
-- **Clean Modern Architecture**: Modular TypeScript React components instead of a monolithic 2,264-line `index.html` with duplicate `<head>`/`<body>` tags.
-- **Self-Contained Media Assets**: All 45 photos (`public/images/`) and 6 MP3 tracks (`public/audio/`) are bundled locally so the gallery and music player load reliably.
-- **Interactive Scrapbook Sections**:
-  - Hero with floating Message-in-a-Bottle & heart bursts
-  - Live Days Together & Next Anniversary countdown
-  - Interactive Love Note envelopes, Song Lyrics switcher, and Reasons carousel
-  - Daily Surprises, Daily Challenges, Midnight Countdown, and Love Meter
-  - Custom Audio Player with scrubber & playlist pills + Love Forecast
-  - Curated Memory Categories, Memory Jar, Video Gallery modal, and Special YouTube modal
-  - 45-Photo Masonry Gallery with keyboard-navigable Lightbox (`Esc`, `←`, `→`), Slideshow, and Download
-  - Journey Timeline, Dreams Together, 10 Reasons, and Secret Code Unlock (`2810` / `october28`)
-- **Real-Time Cloud Sync (Firestore) + Automatic Local Fallback**:
-  - **Kiss Counter**, **Visit Tracker**, and **Secret Chat** (`2806`) sync live across devices via Firestore, and gracefully fall back to `localStorage` + `BroadcastChannel` if offline or unconfigured.
-  - **WebRTC Voice & Video Calling**: Complete client-side offer/answer + ICE candidate exchange over Firestore `couple_calls`.
-- **Security Fixes**: Removed hardcoded MySQL credentials and SQL-injection-prone PHP scripts; moved configuration to `.env.local` / `.env.example`.
+- **Cinematic Hero & Couple Portrait**: Framed rotating couple photo showcase with date/location badges, subtle floating hearts, and staggered entrance animation.
+- **Personalized Opening Experience**: Customized welcome greeting for Dikshika with an **"Open Your Surprise"** heart-burst reveal.
+- **Interactive Memories & Full-Screen Slideshow**:
+  - Photo dates, captions, and locations across curated memories and the 45-photo gallery.
+  - **Add Memory** modal supporting photo URLs, Cloudinary unsigned uploads, or Supabase Storage uploads.
+  - Full-screen slideshow with auto-play progress bar, keyboard shortcuts (`←`, `→`, `Space`, `Esc`), native fullscreen toggle, and download button.
+- **Real-Time Multi-Device Sync (Supabase Recommended, Firebase Supported)**:
+  - **Shared Memories**, **Kiss Counter**, **Visit Tracker**, and **Secret Chat** (`2806`) sync live across Niraj & Dikshika's phones via Supabase Realtime (or Firestore if configured), with automatic `localStorage` fallback when offline.
+  - **WebRTC Voice & Video Calling**: Client-side offer/answer + ICE candidate exchange over Firestore `couple_calls`.
 
 ---
 
-## Getting Started (Where Node.js 20+ Is Available)
+## Recommended Cloud Setup (GitHub + Vercel + Supabase + Cloudinary)
 
-1. Install dependencies:
-   ```bash
-   cd rebuild
-   npm install
-   ```
+### 1. Supabase Database & Storage (Free Tier)
+1. Create a project at [supabase.com](https://supabase.com).
+2. Open **SQL Editor → New query**, paste the contents of `supabase_schema.sql`, and click **Run**.
+3. Copy your **Project URL** and **anon public key** from **Project Settings → API**.
+4. Add them to **Vercel → Project Settings → Environment Variables**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
-2. Verify environment variables in `.env.local` (already pre-populated from `.env.example` with your Firebase project config).
+### 2. Optional Cloudinary Upload (For New Photos)
+If you want browser photo uploads in "Add Memory" stored on Cloudinary instead of Supabase Storage:
+- Create an unsigned upload preset in Cloudinary and add `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` and `NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET` in Vercel Environment Variables.
 
-3. Enable **Cloud Firestore** in your Firebase Console (`videochatapp-70720`) and publish the rules from `firestore.rules` (for production, consider adding Firebase Anonymous Auth).
-
-4. Run locally:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000).
-
-5. Typecheck & production build:
-   ```bash
-   npm run typecheck
-   npm run build
-   ```
-
----
-
-## Deploying to Vercel (Recommended)
-
-1. Push the `rebuild/` folder (or repo with Root Directory set to `rebuild`) to GitHub.
-2. Import the repository in [Vercel](https://vercel.com).
-3. Add the `NEXT_PUBLIC_*` variables from `.env.example` in Vercel Project Settings -> Environment Variables.
-4. Click **Deploy**.
+### 3. Deploy on Vercel
+Every push to GitHub automatically triggers a fresh Vercel build and deployment.

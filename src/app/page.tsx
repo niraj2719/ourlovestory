@@ -11,6 +11,7 @@ import { KissSection } from "@/components/KissSection";
 import { LoveCounter } from "@/components/LoveCounter";
 import { LoveNotesSection } from "@/components/LoveNotesSection";
 import { MusicAndForecastSection } from "@/components/MusicAndForecastSection";
+import { OpeningExperience } from "@/components/OpeningExperience";
 import { PhotoGallerySection } from "@/components/PhotoGallerySection";
 import { SecretChatWidget } from "@/components/SecretChatWidget";
 import { SpecialMemoriesSection } from "@/components/SpecialMemoriesSection";
@@ -20,11 +21,14 @@ import type { CoupleRole } from "@/types/scrapbook";
 
 export default function HomePage() {
   const [activeRole, setActiveRole] = useState<CoupleRole | null>(null);
-  const [roleModalOpen, setRoleModalOpen] = useState(false);
+  const [welcomeOpen, setWelcomeOpen] = useState(false);
   const [heartTrailEnabled, setHeartTrailEnabled] = useState(true);
+  const [slideshowSignal, setSlideshowSignal] = useState(0);
   const [externalLightbox, setExternalLightbox] = useState<{
     src: string;
     caption: string;
+    date?: string;
+    location?: string;
   } | null>(null);
 
   const visitIdRef = useRef<string | null>(null);
@@ -32,7 +36,7 @@ export default function HomePage() {
 
   const startSessionForRole = useCallback(async (role: CoupleRole) => {
     setActiveRole(role);
-    setRoleModalOpen(false);
+    setWelcomeOpen(false);
     try {
       window.sessionStorage.setItem("osm_role", role);
     } catch {
@@ -43,7 +47,7 @@ export default function HomePage() {
     lastFlushRef.current = Date.now();
   }, []);
 
-  // Show "Who are you?" modal on initial visit unless already selected this session
+  // Show personalized Opening Experience on initial visit unless already chosen this session
   useEffect(() => {
     try {
       const saved = window.sessionStorage.getItem("osm_role");
@@ -54,7 +58,7 @@ export default function HomePage() {
     } catch {
       // Ignore
     }
-    setRoleModalOpen(true);
+    setWelcomeOpen(true);
   }, [startSessionForRole]);
 
   // Flush visit duration every 15s and on hide/unload
@@ -102,11 +106,17 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col">
       <HeartCursorTrail enabled={heartTrailEnabled} />
 
+      <OpeningExperience
+        open={welcomeOpen}
+        onComplete={startSessionForRole}
+        onDismiss={activeRole ? () => setWelcomeOpen(false) : undefined}
+      />
+
       <Header
         activeRole={activeRole}
         heartTrailEnabled={heartTrailEnabled}
         onToggleHeartTrail={() => setHeartTrailEnabled((prev) => !prev)}
-        onSwitchUser={() => setRoleModalOpen(true)}
+        onSwitchUser={() => setWelcomeOpen(true)}
       />
 
       <HeroSection />
@@ -117,19 +127,20 @@ export default function HomePage() {
         <DailySurprisesSection />
         <MusicAndForecastSection />
         <SpecialMemoriesSection
-          onOpenImage={(src, caption) => setExternalLightbox({ src, caption })}
+          activeRole={activeRole}
+          onOpenImage={(item) => setExternalLightbox(item)}
+          onStartSlideshow={() => setSlideshowSignal((prev) => prev + 1)}
         />
         <PhotoGallerySection
           externalLightbox={externalLightbox}
+          slideshowSignal={slideshowSignal}
           onCloseExternalLightbox={() => setExternalLightbox(null)}
         />
         <JourneyAndDreamsSection />
         <KissSection />
         <VisitTrackerSection
           activeRole={activeRole}
-          modalOpen={roleModalOpen}
-          onSelectRole={startSessionForRole}
-          onOpenModal={() => setRoleModalOpen(true)}
+          onOpenModal={() => setWelcomeOpen(true)}
         />
       </main>
 

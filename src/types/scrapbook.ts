@@ -1,5 +1,7 @@
 export type CoupleRole = "you" | "her";
 
+export type SyncBackend = "supabase" | "firebase" | "local";
+
 export interface SongTrack {
   id: string;
   src: string;
@@ -12,6 +14,19 @@ export interface GalleryPhoto {
   src: string;
   fallbackSrc?: string;
   caption: string;
+  date: string;
+  location: string;
+}
+
+export interface MemoryItem {
+  id?: string;
+  url: string;
+  fallbackUrl: string;
+  caption: string;
+  date: string;
+  location: string;
+  category: "beautiful-moments" | "together-forever";
+  isUserCreated?: boolean;
 }
 
 export interface MemoryCategory {
@@ -19,11 +34,7 @@ export interface MemoryCategory {
   title: string;
   coverUrl: string;
   fallbackCoverUrl: string;
-  items: {
-    url: string;
-    fallbackUrl: string;
-    caption: string;
-  }[];
+  items: Omit<MemoryItem, "category">[];
 }
 
 export interface EnvelopeNote {

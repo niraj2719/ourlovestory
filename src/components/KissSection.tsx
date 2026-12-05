@@ -4,10 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { incrementKissCount, subscribeKissCount } from "@/lib/coupleService";
 import { spawnHearts } from "@/lib/hearts";
+import type { SyncBackend } from "@/types/scrapbook";
 
 export function KissSection() {
   const [totalKisses, setTotalKisses] = useState(0);
-  const [syncMode, setSyncMode] = useState<"firebase" | "local">("local");
+  const [syncMode, setSyncMode] = useState<SyncBackend>("local");
   const [showOverlay, setShowOverlay] = useState(false);
   const [isSending, setIsSending] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -66,7 +67,9 @@ export function KissSection() {
             Total Kisses Sent: {totalKisses.toLocaleString()} 💋
           </p>
           <span className="text-[11px] uppercase tracking-wider text-pink-100/85">
-            {syncMode === "firebase"
+            {syncMode === "supabase"
+              ? "Live Cloud Sync (Supabase)"
+              : syncMode === "firebase"
               ? "Live Cloud Sync (Firestore)"
               : "Saved on this device"}
           </span>

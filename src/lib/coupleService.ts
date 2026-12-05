@@ -15,16 +15,20 @@ import {
   where,
 } from "firebase/firestore";
 import { getFirebaseDb } from "@/lib/firebase";
+import { getSupabaseClient } from "@/lib/supabase";
 import type {
   CallSession,
   ChatMessage,
   CoupleRole,
+  MemoryItem,
+  SyncBackend,
   VisitorStats,
 } from "@/types/scrapbook";
 
 const KISS_KEY = "osm_kiss_total";
 const MESSAGES_KEY = "osm_chat_messages";
 const VISITS_KEY = "osm_visitor_stats";
+const MEMORIES_KEY = "osm_shared_memories";
 const CHANNEL_NAME = "osm_couple_sync";
 
 function broadcast(type: string) {
@@ -58,16 +62,60 @@ function writeLocalJson<T>(key: string, value: T, eventType: string) {
   }
 }
 
+export function getActiveCloudBackend(): SyncBackend {
+  if (getSupabaseClient()) return "supabase";
+  if (getFirebaseDb()) return "firebase";
+  return "local";
+}
+
 // ==========================================
 // 1. KISS COUNTER
 // ==========================================
 export function subscribeKissCount(
-  onUpdate: (total: number, mode: "firebase" | "local") => void
+  onUpdate: (total: number, mode: SyncBackend) => void
 ): () => void {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    let active = true;
+    const loadInitial = async () => {
+      const { data, error } = await supabase
+        .from("couple_stats")
+        .select("total_kisses")
+        .eq("id", "main")
+        .maybeSingle();
+      if (!active) return;
+      if (!error && data) {
+        onUpdate(Number(data.total_kisses ?? 0), "supabase");
+      } else {
+        onUpdate(readLocalJson<number>(KISS_KEY, 0), "local");
+      }
+    };
+    loadInitial();
+
+    const channel = supabase
+      .channel("osm-kisses-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "couple_stats", filter: "id=eq.main" },
+        (payload) => {
+          const row = payload.new as { total_kisses?: number } | null;
+          if (row && typeof row.total_kisses === "number") {
+            onUpdate(row.total_kisses, "supabase");
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }
+
   const db = getFirebaseDb();
   if (db) {
     const ref = doc(db, "couple_stats", "kisses");
-    const unsub = onSnapshot(
+    return onSnapshot(
       ref,
       (snap) => {
         const data = snap.data();
@@ -78,7 +126,6 @@ export function subscribeKissCount(
         onUpdate(readLocalJson<number>(KISS_KEY, 0), "local");
       }
     );
-    return unsub;
   }
 
   onUpdate(readLocalJson<number>(KISS_KEY, 0), "local");
@@ -97,6 +144,18 @@ export function subscribeKissCount(
 }
 
 export async function incrementKissCount(): Promise<number> {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.rpc("increment_kiss_count");
+      if (!error && typeof data === "number") {
+        return data;
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+
   const db = getFirebaseDb();
   if (db) {
     try {
@@ -123,8 +182,56 @@ const DEFAULT_STATS: VisitorStats = {
 };
 
 export function subscribeVisitorStats(
-  onUpdate: (stats: VisitorStats) => void
+  onUpdate: (stats: VisitorStats, mode: SyncBackend) => void
 ): () => void {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    let active = true;
+    const mapRow = (row: Record<string, unknown>): VisitorStats => ({
+      you: {
+        visits: Number(row.you_visits ?? 0),
+        totalTime: Number(row.you_time ?? 0),
+      },
+      her: {
+        visits: Number(row.her_visits ?? 0),
+        totalTime: Number(row.her_time ?? 0),
+      },
+    });
+
+    const loadInitial = async () => {
+      const { data, error } = await supabase
+        .from("couple_stats")
+        .select("you_visits, you_time, her_visits, her_time")
+        .eq("id", "main")
+        .maybeSingle();
+      if (!active) return;
+      if (!error && data) {
+        onUpdate(mapRow(data as Record<string, unknown>), "supabase");
+      } else {
+        onUpdate(readLocalJson<VisitorStats>(VISITS_KEY, DEFAULT_STATS), "local");
+      }
+    };
+    loadInitial();
+
+    const channel = supabase
+      .channel("osm-visitors-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "couple_stats", filter: "id=eq.main" },
+        (payload) => {
+          if (payload.new) {
+            onUpdate(mapRow(payload.new as Record<string, unknown>), "supabase");
+          }
+        }
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }
+
   const db = getFirebaseDb();
   if (db) {
     const ref = doc(db, "couple_stats", "visitors");
@@ -132,24 +239,27 @@ export function subscribeVisitorStats(
       ref,
       (snap) => {
         const d = snap.data();
-        onUpdate({
-          you: {
-            visits: Number(d?.youVisits ?? 0),
-            totalTime: Number(d?.youTime ?? 0),
+        onUpdate(
+          {
+            you: {
+              visits: Number(d?.youVisits ?? 0),
+              totalTime: Number(d?.youTime ?? 0),
+            },
+            her: {
+              visits: Number(d?.herVisits ?? 0),
+              totalTime: Number(d?.herTime ?? 0),
+            },
           },
-          her: {
-            visits: Number(d?.herVisits ?? 0),
-            totalTime: Number(d?.herTime ?? 0),
-          },
-        });
+          "firebase"
+        );
       },
       () => {
-        onUpdate(readLocalJson<VisitorStats>(VISITS_KEY, DEFAULT_STATS));
+        onUpdate(readLocalJson<VisitorStats>(VISITS_KEY, DEFAULT_STATS), "local");
       }
     );
   }
 
-  onUpdate(readLocalJson<VisitorStats>(VISITS_KEY, DEFAULT_STATS));
+  onUpdate(readLocalJson<VisitorStats>(VISITS_KEY, DEFAULT_STATS), "local");
   const ch =
     typeof window !== "undefined" && "BroadcastChannel" in window
       ? new BroadcastChannel(CHANNEL_NAME)
@@ -157,7 +267,7 @@ export function subscribeVisitorStats(
   if (ch) {
     ch.onmessage = (ev) => {
       if (ev.data?.type === "visits") {
-        onUpdate(readLocalJson<VisitorStats>(VISITS_KEY, DEFAULT_STATS));
+        onUpdate(readLocalJson<VisitorStats>(VISITS_KEY, DEFAULT_STATS), "local");
       }
     };
   }
@@ -165,6 +275,23 @@ export function subscribeVisitorStats(
 }
 
 export async function recordVisitStart(role: CoupleRole): Promise<string> {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase
+        .from("couple_visits")
+        .insert({ role, duration_seconds: 0 })
+        .select("id")
+        .single();
+      await supabase.rpc("increment_visit_start", { p_role: role });
+      if (!error && data?.id) {
+        return String(data.id);
+      }
+    } catch {
+      // Fallback below
+    }
+  }
+
   const db = getFirebaseDb();
   if (db) {
     try {
@@ -195,6 +322,23 @@ export async function recordVisitHeartbeat(
 ): Promise<void> {
   if (deltaSeconds <= 0) return;
 
+  const supabase = getSupabaseClient();
+  if (supabase && !visitId.startsWith("local-")) {
+    try {
+      await supabase.rpc("increment_visit_time", {
+        p_role: role,
+        p_delta: deltaSeconds,
+      });
+      await supabase
+        .from("couple_visits")
+        .update({ last_seen_at: new Date().toISOString() })
+        .eq("id", visitId);
+      return;
+    } catch {
+      // Fallback below
+    }
+  }
+
   const db = getFirebaseDb();
   if (db && !visitId.startsWith("local-")) {
     try {
@@ -221,11 +365,201 @@ export async function recordVisitHeartbeat(
 }
 
 // ==========================================
-// 3. SECRET CHAT
+// 3. SHARED MEMORIES (DATES, CAPTIONS, LOCATIONS)
+// ==========================================
+export function subscribeSharedMemories(
+  onUpdate: (items: MemoryItem[], mode: SyncBackend) => void
+): () => void {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    let active = true;
+    const fetchAll = async () => {
+      const { data, error } = await supabase
+        .from("couple_memories")
+        .select("*")
+        .order("created_at", { ascending: false });
+      if (!active) return;
+      if (!error && data) {
+        const mapped: MemoryItem[] = data.map((row) => ({
+          id: String(row.id),
+          url: String(row.image_url),
+          fallbackUrl: "/images/IMG-20250215-WA0017.jpg",
+          caption: String(row.caption),
+          date: String(row.memory_date),
+          location: String(row.location),
+          category:
+            row.category === "together-forever"
+              ? "together-forever"
+              : "beautiful-moments",
+          isUserCreated: true,
+        }));
+        onUpdate(mapped, "supabase");
+      } else {
+        onUpdate(readLocalJson<MemoryItem[]>(MEMORIES_KEY, []), "local");
+      }
+    };
+    fetchAll();
+
+    const channel = supabase
+      .channel("osm-memories-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "couple_memories" },
+        () => {
+          fetchAll();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }
+
+  const db = getFirebaseDb();
+  if (db) {
+    const q = query(
+      collection(db, "couple_memories"),
+      orderBy("createdAt", "desc")
+    );
+    return onSnapshot(
+      q,
+      (snap) => {
+        const items: MemoryItem[] = snap.docs.map((d) => {
+          const data = d.data();
+          return {
+            id: d.id,
+            url: String(data.url ?? ""),
+            fallbackUrl: "/images/IMG-20250215-WA0017.jpg",
+            caption: String(data.caption ?? ""),
+            date: String(data.date ?? ""),
+            location: String(data.location ?? ""),
+            category:
+              data.category === "together-forever"
+                ? "together-forever"
+                : "beautiful-moments",
+            isUserCreated: true,
+          };
+        });
+        onUpdate(items, "firebase");
+      },
+      () => {
+        onUpdate(readLocalJson<MemoryItem[]>(MEMORIES_KEY, []), "local");
+      }
+    );
+  }
+
+  onUpdate(readLocalJson<MemoryItem[]>(MEMORIES_KEY, []), "local");
+  const ch =
+    typeof window !== "undefined" && "BroadcastChannel" in window
+      ? new BroadcastChannel(CHANNEL_NAME)
+      : null;
+  if (ch) {
+    ch.onmessage = (ev) => {
+      if (ev.data?.type === "memories") {
+        onUpdate(readLocalJson<MemoryItem[]>(MEMORIES_KEY, []), "local");
+      }
+    };
+  }
+  return () => ch?.close();
+}
+
+export async function createSharedMemory(
+  memory: Omit<MemoryItem, "id" | "fallbackUrl" | "isUserCreated">,
+  createdBy: CoupleRole
+): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const { error } = await supabase.from("couple_memories").insert({
+        title: memory.caption,
+        caption: memory.caption,
+        memory_date: memory.date,
+        location: memory.location,
+        image_url: memory.url,
+        category: memory.category,
+        created_by: createdBy,
+      });
+      if (!error) return;
+    } catch {
+      // Fallback below
+    }
+  }
+
+  const db = getFirebaseDb();
+  if (db) {
+    try {
+      await addDoc(collection(db, "couple_memories"), {
+        ...memory,
+        createdBy,
+        createdAt: Date.now(),
+      });
+      return;
+    } catch {
+      // Fallback below
+    }
+  }
+
+  const current = readLocalJson<MemoryItem[]>(MEMORIES_KEY, []);
+  current.unshift({
+    ...memory,
+    id: `local-${Date.now()}`,
+    fallbackUrl: "/images/IMG-20250215-WA0017.jpg",
+    isUserCreated: true,
+  });
+  writeLocalJson(MEMORIES_KEY, current, "memories");
+}
+
+// ==========================================
+// 4. SECRET CHAT
 // ==========================================
 export function subscribeChatMessages(
-  onUpdate: (messages: ChatMessage[], mode: "firebase" | "local") => void
+  onUpdate: (messages: ChatMessage[], mode: SyncBackend) => void
 ): () => void {
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    let active = true;
+    const fetchMsgs = async () => {
+      const { data, error } = await supabase
+        .from("couple_messages")
+        .select("*")
+        .order("created_at", { ascending: true });
+      if (!active) return;
+      if (!error && data) {
+        onUpdate(
+          data.map((m) => ({
+            id: String(m.id),
+            sender: m.sender === "her" ? "her" : "you",
+            content: String(m.content),
+            type: m.type === "photo" ? "photo" : "text",
+            createdAt: Number(m.created_at),
+          })),
+          "supabase"
+        );
+      } else {
+        onUpdate(readLocalJson<ChatMessage[]>(MESSAGES_KEY, []), "local");
+      }
+    };
+    fetchMsgs();
+
+    const channel = supabase
+      .channel("osm-messages-sync")
+      .on(
+        "postgres_changes",
+        { event: "*", schema: "public", table: "couple_messages" },
+        () => {
+          fetchMsgs();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }
+
   const db = getFirebaseDb();
   if (db) {
     const q = query(
@@ -274,6 +608,18 @@ export async function sendChatMessage(
   type: "text" | "photo"
 ): Promise<void> {
   const createdAt = Date.now();
+  const supabase = getSupabaseClient();
+  if (supabase) {
+    try {
+      const { error } = await supabase
+        .from("couple_messages")
+        .insert({ sender, content, type, created_at: createdAt });
+      if (!error) return;
+    } catch {
+      // Fallback below
+    }
+  }
+
   const db = getFirebaseDb();
   if (db) {
     try {
@@ -301,6 +647,19 @@ export async function sendChatMessage(
 }
 
 export async function deleteChatMessage(id: string): Promise<void> {
+  const supabase = getSupabaseClient();
+  if (supabase && !id.startsWith("local-")) {
+    try {
+      const { error } = await supabase
+        .from("couple_messages")
+        .delete()
+        .eq("id", id);
+      if (!error) return;
+    } catch {
+      // Fallback below
+    }
+  }
+
   const db = getFirebaseDb();
   if (db && !id.startsWith("local-")) {
     try {
@@ -318,7 +677,7 @@ export async function deleteChatMessage(id: string): Promise<void> {
 }
 
 // ==========================================
-// 4. WEBRTC CALL SIGNALING (FIRESTORE)
+// 5. WEBRTC CALL SIGNALING (FIRESTORE)
 // ==========================================
 export function subscribeIncomingCalls(
   callee: CoupleRole,
@@ -416,7 +775,10 @@ export async function addIceCandidateDoc(
 ): Promise<void> {
   const db = getFirebaseDb();
   if (!db) return;
-  await addDoc(collection(db, "couple_calls", callId, roleSubcollection), candidate);
+  await addDoc(
+    collection(db, "couple_calls", callId, roleSubcollection),
+    candidate
+  );
 }
 
 export function subscribeIceCandidates(

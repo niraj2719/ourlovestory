@@ -8,7 +8,34 @@ import type {
 
 export const ANNIVERSARY_DATE = new Date(2021, 4, 1); // May 1, 2021
 
-export const HERO_IMAGE = "/images/IMG-20250215-WA0017.jpg";
+export const HERO_IMAGE = "/images/new-memory-40.jpeg";
+export const HERO_PORTRAIT_IMAGES = [
+  {
+    src: "/images/new-memory-14.jpeg",
+    caption: "Together Always ❤️",
+    date: "Latest Memories",
+    location: "Mirror Selfie",
+  },
+  {
+    src: "/images/new-memory-40.jpeg",
+    caption: "Hills, Smiles & Us",
+    date: "Latest Memories",
+    location: "Trip Together",
+  },
+  {
+    src: "/images/new-memory-01.jpeg",
+    caption: "Coffee Date Moments ☕",
+    date: "Latest Memories",
+    location: "Our Café Spot",
+  },
+  {
+    src: "/images/IMG-20250215-WA0017.jpg",
+    caption: "Forever & Always 💕",
+    date: "Feb 2025",
+    location: "Together",
+  },
+];
+
 export const HERO_BOTTLE_MESSAGE =
   "If you were a star, you'd be the brightest one in my sky. ⭐";
 
@@ -147,63 +174,94 @@ export const MEMORY_CATEGORIES: Record<MemoryCategory["id"], MemoryCategory> = {
   "beautiful-moments": {
     id: "beautiful-moments",
     title: "Beautiful Moments ❤️",
-    coverUrl: "/images/IMG-20250215-WA0020.jpg",
-    fallbackCoverUrl: "https://i.ibb.co/MkvnVnDg/IMG-20250215-WA0020.jpg",
+    coverUrl: "/images/new-memory-01.jpeg",
+    fallbackCoverUrl: "/images/IMG-20250215-WA0020.jpg",
     items: [
       {
-        url: "https://i.ibb.co/zTwdhF4L/IMG-20250714-WA0086.jpg",
+        url: "/images/new-memory-01.jpeg",
         fallbackUrl: "/images/IMG-20250215-WA0020.jpg",
-        caption: "Shravan Days",
+        caption: "Coffee Date & Warm Smiles",
+        date: "2026 Memories",
+        location: "Our Café Spot",
       },
       {
-        url: "https://i.ibb.co/v4VbWs7C/IMG-20250714-WA0057.jpg",
+        url: "/images/new-memory-40.jpeg",
         fallbackUrl: "/images/IMG-20250215-WA0021.jpg",
-        caption: "Shravan Days",
+        caption: "Breezy Mountain Views With You",
+        date: "2026 Memories",
+        location: "Hillside Trip",
       },
       {
         url: "/images/IMG-20250215-WA0012.jpg",
-        fallbackUrl: "https://i.ibb.co/8D7TLcB6/IMG-20250215-WA0012.jpg",
-        caption: "Shravan Days",
+        fallbackUrl: "/images/IMG-20250215-WA0012.jpg",
+        caption: "Pure Joy in One Frame",
+        date: "Feb 15, 2025",
+        location: "Our Favorite Spot",
       },
     ],
   },
   "together-forever": {
     id: "together-forever",
     title: "Together Forever 💕",
-    coverUrl: "/images/IMG-20250215-WA0017.jpg",
-    fallbackCoverUrl: "https://i.ibb.co/8Lxyj2FH/IMG-20250215-WA0017.jpg",
+    coverUrl: "/images/new-memory-14.jpeg",
+    fallbackCoverUrl: "/images/IMG-20250215-WA0017.jpg",
     items: [
       {
-        url: "https://i.postimg.cc/9QW62BP4/Whats-App-Image-2025-07-27-at-11-47-34-PM.jpg",
+        url: "/images/new-memory-14.jpeg",
         fallbackUrl: "/images/IMG-20250215-WA0017.jpg",
-        caption: "Love U",
+        caption: "Hand in Hand, Always",
+        date: "2026 Memories",
+        location: "Mirror Selfie",
       },
       {
-        url: "https://i.postimg.cc/FzNZSTH3/Whats-App-Image-2025-07-27-at-11-24-39-PM-1.jpg",
+        url: "/images/IMG-20250215-WA0017.jpg",
         fallbackUrl: "/images/IMG-20250215-WA0018.jpg",
-        caption: "Love U",
+        caption: "Always My Favorite View",
+        date: "Feb 15, 2025",
+        location: "Together",
       },
       {
-        url: "https://i.postimg.cc/Fsx6TLth/Whats-App-Image-2025-07-27-at-11-47-33-PM.jpg",
+        url: "/images/IMG_6712.jpg",
         fallbackUrl: "/images/IMG-20250215-WA0019.jpg",
-        caption: "I Love You",
+        caption: "Forever Starts With Us",
+        date: "2025 Memories",
+        location: "Under the Stars",
       },
     ],
   },
 };
 
-export const VIDEO_MEMORIES: { title: string; url: string }[] = [
+export interface VideoMemoryItem {
+  title: string;
+  url: string;
+  kind: "mp4" | "embed";
+}
+
+export const VIDEO_MEMORIES: VideoMemoryItem[] = [
   {
-    title: "Video 1",
-    url: "https://go.screenpal.com/player/cTi2o2nlmmm?embed=true",
+    title: "Our Moment 1",
+    url: "/videos/memory-video-01.mp4",
+    kind: "mp4",
   },
   {
-    title: "Video 2",
+    title: "Our Moment 2",
+    url: "/videos/memory-video-02.mp4",
+    kind: "mp4",
+  },
+  {
+    title: "Our Moment 3",
+    url: "/videos/memory-video-03.mp4",
+    kind: "mp4",
+  },
+  {
+    title: "Throwback Clip 1",
+    url: "https://go.screenpal.com/player/cTi2o2nlmmm?embed=true",
+    kind: "embed",
+  },
+  {
+    title: "Throwback Clip 2",
     url: "https://go.screenpal.com/player/cTitbynI3T5?embed=true",
-  },
-  {
-    title: "Video 3",
-    url: "https://go.screenpal.com/player/cTi2o2nlmmm?embed=true",
+    kind: "embed",
   },
 ];
 
@@ -233,7 +291,12 @@ export const TIMELINE_MILESTONES: TimelineMilestone[] = [
   },
 ];
 
-const LOCAL_PHOTO_FILENAMES = [
+const NEW_PHOTO_FILENAMES = Array.from(
+  { length: 52 },
+  (_, i) => `new-memory-${String(i + 1).padStart(2, "0")}.jpeg`
+);
+
+const EXISTING_PHOTO_FILENAMES = [
   "IMG-20250215-WA0049.jpg",
   "IMG-20250215-WA0048.jpg",
   "IMG-20250215-WA0047.jpg",
@@ -281,10 +344,44 @@ const LOCAL_PHOTO_FILENAMES = [
   "IMG_7437.jpg",
 ];
 
-export const GALLERY_PHOTOS: GalleryPhoto[] = LOCAL_PHOTO_FILENAMES.map(
-  (filename, index) => ({
-    id: `photo-${index + 1}`,
-    src: `/images/${filename}`,
-    caption: `Our Moment #${index + 1}`,
-  })
+const ALL_PHOTO_FILENAMES = [
+  ...NEW_PHOTO_FILENAMES,
+  ...EXISTING_PHOTO_FILENAMES,
+];
+
+const PHOTO_CAPTIONS = [
+  "A moment frozen in time",
+  "Your smile makes everything brighter",
+  "My favorite view is always you",
+  "Golden memories together",
+  "Just us being silly and happy",
+  "Holding onto this feeling forever",
+  "Sunshine on a cloudy day",
+  "Every second with you counts",
+  "Laughter we never want to forget",
+  "Our little piece of heaven",
+];
+
+const PHOTO_LOCATIONS = [
+  "Coffee Date",
+  "Evening Walk",
+  "Weekend Getaway",
+  "Our Favorite Café",
+  "Sunset Point",
+  "City Drive",
+  "Cozy Hangout",
+];
+
+export const GALLERY_PHOTOS: GalleryPhoto[] = ALL_PHOTO_FILENAMES.map(
+  (filename, index) => {
+    const isNew = filename.startsWith("new-memory-");
+    const isFeb = filename.includes("20250215");
+    return {
+      id: `photo-${index + 1}`,
+      src: `/images/${filename}`,
+      caption: `${PHOTO_CAPTIONS[index % PHOTO_CAPTIONS.length]} (#${index + 1})`,
+      date: isNew ? "New Memories" : isFeb ? "Feb 15, 2025" : "2025 Memories",
+      location: PHOTO_LOCATIONS[index % PHOTO_LOCATIONS.length],
+    };
+  }
 );

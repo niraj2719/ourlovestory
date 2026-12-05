@@ -26,7 +26,13 @@ import {
   subscribeIncomingCalls,
 } from "@/lib/coupleService";
 import { compressImageToDataUrl } from "@/lib/hearts";
-import type { CallSession, ChatMessage, CoupleRole } from "@/types/scrapbook";
+import { getFirebaseDb } from "@/lib/firebase";
+import type {
+  CallSession,
+  ChatMessage,
+  CoupleRole,
+  SyncBackend,
+} from "@/types/scrapbook";
 
 const QUICK_EMOJIS = [
   "❤️",
@@ -68,7 +74,7 @@ export function SecretChatWidget({
   const [pinError, setPinError] = useState<string | null>(null);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [syncMode, setSyncMode] = useState<"firebase" | "local">("local");
+  const [syncMode, setSyncMode] = useState<SyncBackend>("local");
   const [textInput, setTextInput] = useState("");
   const [emojiOpen, setEmojiOpen] = useState(false);
 
@@ -177,9 +183,9 @@ export function SecretChatWidget({
 
   const startOutgoingCall = async (mode: "voice" | "video") => {
     if (!selectedSender) return;
-    if (syncMode !== "firebase") {
+    if (!getFirebaseDb()) {
       alert(
-        "Voice/Video calling requires live Firebase Firestore sync. Configure .env.local and Firestore rules to enable calls."
+        "Voice/Video calling requires Firebase Firestore signaling. Configure NEXT_PUBLIC_FIREBASE_* env vars to enable calls."
       );
       return;
     }
@@ -442,7 +448,11 @@ export function SecretChatWidget({
                     Lovely Chat ({selectedSender === "you" ? "Niraj" : "Dikshika"})
                   </div>
                   <div className="text-[11px] text-emerald-100">
-                    {syncMode === "firebase" ? "Live Cloud Sync" : "Local Mode"}
+                    {syncMode === "supabase"
+                      ? "Live Cloud Sync (Supabase)"
+                      : syncMode === "firebase"
+                      ? "Live Cloud Sync (Firestore)"
+                      : "Local Mode"}
                   </div>
                 </div>
 
