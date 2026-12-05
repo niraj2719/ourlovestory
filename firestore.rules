@@ -1,0 +1,31 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Private couple scrapbook collections
+    // For stronger security, enable Firebase Anonymous Auth + PIN validation or custom claims.
+    match /couple_messages/{msgId} {
+      allow read, create, delete: if true;
+    }
+
+    match /couple_stats/{docId} {
+      allow read, write: if true;
+    }
+
+    match /couple_visits/{visitId} {
+      allow read, create, update: if true;
+    }
+
+    match /couple_calls/{callId} {
+      allow read, write: if true;
+
+      match /callerCandidates/{candId} {
+        allow read, write: if true;
+      }
+
+      match /calleeCandidates/{candId} {
+        allow read, write: if true;
+      }
+    }
+  }
+}
